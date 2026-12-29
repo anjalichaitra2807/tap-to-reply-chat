@@ -23,9 +23,12 @@ function Index() {
   const [messages, setMessages] = useState<Message[]>([welcome]);
   const [category, setCategory] = useState('All questions');
   const [ready, setReady] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setReady(true); }, []);
-  useEffect(() => { if (messages.length > 1) bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [messages]);
+  useEffect(() => {
+    const conversation = conversationRef.current;
+    if (conversation) conversation.scrollTop = messages.length > 1 ? conversation.scrollHeight : 0;
+  }, [messages]);
   const reset = () => setMessages([welcome]);
   const ask = (id: string) => setMessages((current) => [...current, ...answerQuestion(id)]);
   const filtered = questions.filter((question) => category === 'All questions' || question.category === category);
@@ -42,17 +45,15 @@ function Index() {
     <main className="main-content">
       <header className="page-header"><span><span className="breadcrumb">Your space</span><ChevronRight size={14} />Chat companion</span><span className="available"><span className="tiny-dot" />Always here to help</span></header>
       <div className="workspace">
-        <section className="intro"><div className="eyebrow"><Sparkles size={14} /> SMALL QUESTIONS, HELPFUL ANSWERS</div><h1>Let’s talk it through<span>.</span></h1><p>No searching. No overthinking. Just pick a question and start a conversation.</p></section>
         <section className="chat-card" aria-label="Chat companion">
           <div className="chat-header"><div className="companion"><BotAvatar /><div><h2>Your chat companion</h2><span><span className="tiny-dot" />Online & ready to help</span></div></div><button className="reset-chat" onClick={reset} aria-label="Reset conversation"><RotateCcw size={17} /></button></div>
-          <div className="conversation" role="log" aria-live="polite" aria-label="Conversation">
+          <div className="conversation" ref={conversationRef} role="log" aria-live="polite" aria-label="Conversation">
             <div className="date-separator"><span />Today<span /></div>
             {messages.map((message, index) => <div className={`message-row ${message.role}`} key={index}>
               {message.role === 'assistant' && <BotAvatar />}
               <div className="message-content"><span className="sender">{message.role === 'assistant' ? 'Little Chat' : 'You'}</span><div className="chat-bubble">{message.text}</div><span className="message-meta">{message.role === 'assistant' ? 'Here to help' : <><Check size={11} /> Sent</>}</span></div>
             </div>)}
             {messages.length === 1 && <div className="conversation-hint"><span className="hint-stars"><Sparkles size={26} strokeWidth={1.2} /></span><p>A good conversation starts<br />with a little curiosity.</p><ArrowDown size={16} /></div>}
-            <div ref={bottomRef} />
           </div>
           <div className="question-area"><div className="question-heading"><span><Sparkles size={15} />A few things you can ask</span><span>Pick one to get started</span></div>
             <div className="category-tabs" aria-label="Question categories">{['All questions', 'Getting started', 'About this chat', 'Good to know'].map((item) => <button key={item} aria-pressed={category === item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
