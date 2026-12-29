@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Use TanStack Start file-based routes and client-local chat state; this predefined-response demo needs no server or external model.
+- Keep the question/reply catalog and matching logic in `src/lib/chat.ts` so the interface and tests use the same deterministic behavior.
